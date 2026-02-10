@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 30px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            padding: 25px 40px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 15px;
+            flex: 1;
+            max-width: 500px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-select {
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 30px 40px;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            min-height: 600px;
+        }
+
+        /* Vendors Table */
+        .vendors-list {
+            overflow: hidden;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: #f8f9fa;
+            position: sticky;
+            top: 0;
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #f1f3f5;
+            font-size: 14px;
+        }
+
+        tbody tr {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        tbody tr.selected {
+            background: #e7f1ff;
+        }
+
+        .vendor-name {
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .vendor-email {
+            color: #6c757d;
+            font-size: 13px;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Form Panel */
+        .form-panel {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .form-panel h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #212529;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            color: #495057;
+        }
+
+        .form-label.required::after {
+            content: " *";
+            color: #dc3545;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .form-actions .btn {
+            flex: 1;
+        }
+
+        /* Details Panel */
+        .details-panel {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .details-panel h3 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #212529;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .detail-row {
+            display: flex;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f3f5;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #6c757d;
+            width: 140px;
+            font-size: 13px;
+        }
+
+        .detail-value {
+            flex: 1;
+            color: #212529;
+            font-size: 14px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state svg {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease-out;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .notification.success {
+            background: #28a745;
+        }
+
+        .notification.error {
+            background: #dc3545;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .form-panel {
+                position: relative;
+                top: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-bar {
+                max-width: 100%;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .table-container {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+
+        .rating-stars {
+            color: #ffc107;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #e9ecef;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏢 Vendor Management System</h1>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span class="stat-number" id="totalVendors">0</span>
+                    <span class="stat-label">Total Vendors</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="activeVendors">0</span>
+                    <span class="stat-label">Active</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="pendingVendors">0</span>
+                    <span class="stat-label">Pending</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="search-bar">
+                <input type="text" class="search-input" id="searchInput" placeholder="🔍 Search vendors by name, email, or company...">
+            </div>
+            <div class="filter-group">
+                <select class="filter-select" id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                    <option value="pending">Pending</option>
+                </select>
+                <select class="filter-select" id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option value="technology">Technology</option>
+                    <option value="manufacturing">Manufacturing</option>
+                    <option value="services">Services</option>
+                    <option value="supplies">Supplies</option>
+                    <option value="consulting">Consulting</option>
+                </select>
+                <button class="btn btn-primary" onclick="openCreateForm()">
+                    ➕ Add New Vendor
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Vendors List -->
+            <div class="vendors-list">
+                <div class="table-container">
+                    <table id="vendorsTable">
+                        <thead>
+                            <tr>
+                                <th>Vendor</th>
+                                <th>Company</th>
+                                <th>Category</th>
+                                <th>Contact</th>
+                                <th>Status</th>
+                                <th>Rating</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vendorsTableBody">
+                            <!-- Table rows will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                    </svg>
+                    <h3>No Vendors Found</h3>
+                    <p>Start by adding your first vendor using the button above</p>
+                </div>
+            </div>
+
+            <!-- Form/Details Panel -->
+            <div class="form-panel" id="formPanel">
+                <h2 id="formTitle">Vendor Details</h2>
+                
+                <!-- Details View -->
+                <div id="detailsView" class="details-panel">
+                    <p style="text-align: center; color: #6c757d; padding: 40px 0;">
+                        Select a vendor to view details or click "Add New Vendor" to create one
+                    </p>
+                </div>
+
+                <!-- Form View -->
+                <form id="vendorForm" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label required">Vendor Name</label>
+                        <input type="text" class="form-input" id="vendorName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required">Company Name</label>
+                        <input type="text" class="form-input" id="companyName" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label required">Email</label>
+                            <input type="email" class="form-input" id="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">Phone</label>
+                            <input type="tel" class="form-input" id="phone" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Address</label>
+                        <textarea class="form-textarea" id="address"></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label required">Category</label>
+                            <select class="form-select" id="category" required>
+                                <option value="">Select Category</option>
+                                <option value="technology">Technology</option>
+                                <option value="manufacturing">Manufacturing</option>
+                                <option value="services">Services</option>
+                                <option value="supplies">Supplies</option>
+                                <option value="consulting">Consulting</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">Status</label>
+                            <select class="form-select" id="status" required>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                                <option value="pending">Pending</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Tax ID</label>
+                            <input type="text" class="form-input" id="taxId">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Payment Terms</label>
+                            <select class="form-select" id="paymentTerms">
+                                <option value="net30">Net 30</option>
+                                <option value="net60">Net 60</option>
+                                <option value="net90">Net 90</option>
+                                <option value="immediate">Immediate</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Rating</label>
+                        <select class="form-select" id="rating">
+                            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                            <option value="4">⭐⭐⭐⭐ Good</option>
+                            <option value="3">⭐⭐⭐ Average</option>
+                            <option value="2">⭐⭐ Below Average</option>
+                            <option value="1">⭐ Poor</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-textarea" id="notes" placeholder="Additional information about the vendor..."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="cancelForm()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Vendor</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data store
+        let vendors = [
+            {
+                id: 1,
+                name: "John Smith",
+                company: "Tech Solutions Inc",
+                email: "john.smith@techsolutions.com",
+                phone: "+1 (555) 123-4567",
+                address: "123 Tech Street, Silicon Valley, CA 94025",
+                category: "technology",
+                status: "active",
+                taxId: "12-3456789",
+                paymentTerms: "net30",
+                rating: 5,
+                notes: "Excellent service provider, always delivers on time.",
+                createdDate: "2024-01-15"
+            },
+            {
+                id: 2,
+                name: "Sarah Johnson",
+                company: "Global Manufacturing Co",
+                email: "sarah.j@globalmanuf.com",
+                phone: "+1 (555) 234-5678",
+                address: "456 Industrial Blvd, Detroit, MI 48201",
+                category: "manufacturing",
+                status: "active",
+                taxId: "98-7654321",
+                paymentTerms: "net60",
+                rating: 4,
+                notes: "Reliable manufacturer with good quality control.",
+                createdDate: "2024-02-01"
+            },
+            {
+                id: 3,
+                name: "Michael Chen",
+                company: "Consulting Experts LLC",
+                email: "m.chen@consultexperts.com",
+                phone: "+1 (555) 345-6789",
+                address: "789 Business Ave, New York, NY 10001",
+                category: "consulting",
+                status: "pending",
+                taxId: "45-6789012",
+                paymentTerms: "net30",
+                rating: 3,
+                notes: "New vendor, currently under evaluation.",
+                createdDate: "2024-02-05"
+            }
+        ];
+
+        let currentVendorId = null;
+        let isEditing = false;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderVendors();
+            updateStats();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', filterVendors);
+            document.getElementById('statusFilter').addEventListener('change', filterVendors);
+            document.getElementById('categoryFilter').addEventListener('change', filterVendors);
+            document.getElementById('vendorForm').addEventListener('submit', handleFormSubmit);
+        }
+
+        function renderVendors(vendorsToRender = vendors) {
+            const tbody = document.getElementById('vendorsTableBody');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (vendorsToRender.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            
+            tbody.innerHTML = vendorsToRender.map(vendor => `
+                <tr onclick="selectVendor(${vendor.id})" class="${currentVendorId === vendor.id ? 'selected' : ''}">
+                    <td>
+                        <div class="vendor-name">${vendor.name}</div>
+                        <div class="vendor-email">${vendor.email}</div>
+                    </td>
+                    <td>${vendor.company}</td>
+                    <td><span class="tag">${vendor.category}</span></td>
+                    <td>${vendor.phone}</td>
+                    <td><span class="status-badge status-${vendor.status}">${vendor.status.toUpperCase()}</span></td>
+                    <td><span class="rating-stars">${'⭐'.repeat(vendor.rating)}</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-warning btn-small" onclick="event.stopPropagation(); editVendor(${vendor.id})">Edit</button>
+                            <button class="btn btn-danger btn-small" onclick="event.stopPropagation(); deleteVendor(${vendor.id})">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function selectVendor(id) {
+            currentVendorId = id;
+            const vendor = vendors.find(v => v.id === id);
+            
+            if (vendor) {
+                showDetails(vendor);
+                renderVendors();
+            }
+        }
+
+        function showDetails(vendor) {
+            const detailsView = document.getElementById('detailsView');
+            const vendorForm = document.getElementById('vendorForm');
+            const formTitle = document.getElementById('formTitle');
+            
+            vendorForm.style.display = 'none';
+            detailsView.style.display = 'block';
+            formTitle.textContent = 'Vendor Details';
+            
+            detailsView.innerHTML = `
+                <h3>${vendor.name}</h3>
+                <div class="detail-row">
+                    <span class="detail-label">Company:</span>
+                    <span class="detail-value">${vendor.company}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Email:</span>
+                    <span class="detail-value">${vendor.email}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Phone:</span>
+                    <span class="detail-value">${vendor.phone}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Address:</span>
+                    <span class="detail-value">${vendor.address}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Category:</span>
+                    <span class="detail-value"><span class="tag">${vendor.category}</span></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Status:</span>
+                    <span class="detail-value"><span class="status-badge status-${vendor.status}">${vendor.status.toUpperCase()}</span></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Tax ID:</span>
+                    <span class="detail-value">${vendor.taxId}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Payment Terms:</span>
+                    <span class="detail-value">${vendor.paymentTerms}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Rating:</span>
+                    <span class="detail-value"><span class="rating-stars">${'⭐'.repeat(vendor.rating)}</span></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Created:</span>
+                    <span class="detail-value">${vendor.createdDate}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Notes:</span>
+                    <span class="detail-value">${vendor.notes || 'No notes'}</span>
+                </div>
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button class="btn btn-warning" onclick="editVendor(${vendor.id})">Edit Vendor</button>
+                    <button class="btn btn-danger" onclick="deleteVendor(${vendor.id})">Delete Vendor</button>
+                </div>
+            `;
+        }
+
+        function openCreateForm() {
+            const detailsView = document.getElementById('detailsView');
+            const vendorForm = document.getElementById('vendorForm');
+            const formTitle = document.getElementById('formTitle');
+            
+            detailsView.style.display = 'none';
+            vendorForm.style.display = 'block';
+            formTitle.textContent = 'Add New Vendor';
+            
+            vendorForm.reset();
+            currentVendorId = null;
+            isEditing = false;
+        }
+
+        function editVendor(id) {
+            const vendor = vendors.find(v => v.id === id);
+            if (!vendor) return;
+            
+            const detailsView = document.getElementById('detailsView');
+            const vendorForm = document.getElementById('vendorForm');
+            const formTitle = document.getElementById('formTitle');
+            
+            detailsView.style.display = 'none';
+            vendorForm.style.display = 'block';
+            formTitle.textContent = 'Edit Vendor';
+            
+            document.getElementById('vendorName').value = vendor.name;
+            document.getElementById('companyName').value = vendor.company;
+            document.getElementById('email').value = vendor.email;
+            document.getElementById('phone').value = vendor.phone;
+            document.getElementById('address').value = vendor.address;
+            document.getElementById('category').value = vendor.category;
+            document.getElementById('status').value = vendor.status;
+            document.getElementById('taxId').value = vendor.taxId;
+            document.getElementById('paymentTerms').value = vendor.paymentTerms;
+            document.getElementById('rating').value = vendor.rating;
+            document.getElementById('notes').value = vendor.notes;
+            
+            currentVendorId = id;
+            isEditing = true;
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const vendorData = {
+                name: document.getElementById('vendorName').value,
+                company: document.getElementById('companyName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                category: document.getElementById('category').value,
+                status: document.getElementById('status').value,
+                taxId: document.getElementById('taxId').value,
+                paymentTerms: document.getElementById('paymentTerms').value,
+                rating: parseInt(document.getElementById('rating').value),
+                notes: document.getElementById('notes').value,
+                createdDate: new Date().toISOString().split('T')[0]
+            };
+            
+            if (isEditing && currentVendorId) {
+                // Update existing vendor
+                const index = vendors.findIndex(v => v.id === currentVendorId);
+                vendors[index] = { ...vendors[index], ...vendorData };
+                showNotification('Vendor updated successfully!', 'success');
+                selectVendor(currentVendorId);
+            } else {
+                // Create new vendor
+                vendorData.id = vendors.length > 0 ? Math.max(...vendors.map(v => v.id)) + 1 : 1;
+                vendors.push(vendorData);
+                showNotification('Vendor created successfully!', 'success');
+                selectVendor(vendorData.id);
+            }
+            
+            renderVendors();
+            updateStats();
+        }
+
+        function cancelForm() {
+            if (currentVendorId) {
+                selectVendor(currentVendorId);
+            } else {
+                const detailsView = document.getElementById('detailsView');
+                const vendorForm = document.getElementById('vendorForm');
+                
+                vendorForm.style.display = 'none';
+                detailsView.style.display = 'block';
+                detailsView.innerHTML = `
+                    <p style="text-align: center; color: #6c757d; padding: 40px 0;">
+                        Select a vendor to view details or click "Add New Vendor" to create one
+                    </p>
+                `;
+            }
+        }
+
+        function deleteVendor(id) {
+            if (confirm('Are you sure you want to delete this vendor?')) {
+                vendors = vendors.filter(v => v.id !== id);
+                
+                if (currentVendorId === id) {
+                    currentVendorId = null;
+                    cancelForm();
+                }
+                
+                renderVendors();
+                updateStats();
+                showNotification('Vendor deleted successfully!', 'success');
+            }
+        }
+
+        function filterVendors() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            
+            let filtered = vendors.filter(vendor => {
+                const matchesSearch = vendor.name.toLowerCase().includes(searchTerm) ||
+                                    vendor.company.toLowerCase().includes(searchTerm) ||
+                                    vendor.email.toLowerCase().includes(searchTerm);
+                const matchesStatus = !statusFilter || vendor.status === statusFilter;
+                const matchesCategory = !categoryFilter || vendor.category === categoryFilter;
+                
+                return matchesSearch && matchesStatus && matchesCategory;
+            });
+            
+            renderVendors(filtered);
+        }
+
+        function updateStats() {
+            document.getElementById('totalVendors').textContent = vendors.length;
+            document.getElementById('activeVendors').textContent = vendors.filter(v => v.status === 'active').length;
+            document.getElementById('pendingVendors').textContent = vendors.filter(v => v.status === 'pending').length;
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <span>${type === 'success' ? '✓' : '✗'}</span>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
